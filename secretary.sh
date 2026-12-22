@@ -21,15 +21,15 @@ timeout $curl_timeout curl -X POST https://api.telegram.org/bot$api_key/sendMess
 evgrep() {
 ev_name=
 ev_chosen=
-printf "1: $1 2: $2\n"
+printf "0: $command 1: $1 2: $2\n"
 if ! [[ "$1" ]]; then
 ev_chosen=`printf "$evs_file_read" | head -1`
-elif [[ "$2" ]]; then
+elif [[ "$2" ]] && [[ "$command" =~ ^(/start|/night|/forwork)$ ]]; then
 ev_name=$2
 ev_chosen=`printf "$evs_file_read" | grep "$ev_name"`
-elif printf "$evs_file_read" |  awk {'print $1'} | grep "$1"; then
+elif ! [[ "$2" ]] && ! [[ "$command" =~ ^(/start|/night|/forwork)$ ]]; then
 ev_name=$1
-ev_chosen=`printf "$evs_file_read" | grep "$ev_name"`
+ev_chosen=`printf "$evs_file_read" | grep $ev_name | head -1`
 else
 ev_chosen=`printf "$evs_file_read" | head -1`
 fi
@@ -37,7 +37,7 @@ fi
 printf "NAME: $ev_chosen \n"
 
 ev_name=`printf "$ev_chosen" | awk {'print $1'}`
-ev_ip=`printf "$ev_chosen" | awk {'print $2'}`
+ev_ip=`printf "$ev_chosen" | awk {'print $2'} | head -1`
 ev_full_power=`printf "$ev_chosen" | awk {'print $3'}`
 ev_charger_power=`printf "$ev_chosen" | awk {'print $4'}`
 ev_blocks=`printf "$ev_chosen" | awk {'print $5'}`
